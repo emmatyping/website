@@ -8,6 +8,8 @@ OUTPUTDIR=$(BASEDIR)/output
 CONFFILE=$(BASEDIR)/pelicanconf.py
 PUBLISHCONF=$(BASEDIR)/publishconf.py
 
+DEPLOYTARGET=emma@clacks.gerbil-gila.ts.net:/srv/www/emmatyping.dev/public/
+
 
 DEBUG ?= 0
 ifeq ($(DEBUG), 1)
@@ -35,6 +37,7 @@ help:
 	@echo '   make clean                          remove the generated files         '
 	@echo '   make regenerate                     regenerate files upon modification '
 	@echo '   make publish                        generate using production settings '
+	@echo '   make deploy                         publish and upload to emmatyping.dev'
 	@echo '   make serve [PORT=8000]              serve site at http://localhost:8000'
 	@echo '   make serve-global [SERVER=0.0.0.0]  serve (as root) to $(SERVER):80    '
 	@echo '   make devserver [PORT=8000]          serve and regenerate together      '
@@ -76,4 +79,8 @@ preview:
 serve-published:
 	"$(PELICAN)" -l "$(INPUTDIR)" -o public -s "$(PUBLISHCONF)" $(PELICANOPTS)
 
-.PHONY: html help clean regenerate serve serve-global devserver devserver-global publish serve-published
+# Drafts stay on this machine: anyone could read them at /drafts/.
+deploy: publish
+	rsync -rlt --checksum --delete --exclude=/drafts/ --itemize-changes public/ $(DEPLOYTARGET)
+
+.PHONY: html help clean regenerate serve serve-global devserver devserver-global publish deploy serve-published
